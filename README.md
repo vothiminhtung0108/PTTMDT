@@ -1,9 +1,9 @@
 ## CSS Cơ Bản – Lab 04: Introduction to CSS
 
 ## 1. Thông tin sinh viên
-* **Họ và tên:** [Họ và tên của bạn]
-* **Mã số sinh viên (MSSV):** [MSSV của bạn]
-* **Lớp học phần:** [Tên/Mã lớp học phần]
+* **Họ và tên:** VÕ THỊ MINH TÙNG
+* **Mã số sinh viên (MSSV):** 89251020120
+* **Lớp học phần:** 26C3INF50902701
 * **Môn học:** Phát triển ứng dụng TMĐT – Chương 3: CSS
 * **Giảng viên hướng dẫn:** TS Nguyễn Mạnh Tuấn 
 * **GitHub Repository:** 
