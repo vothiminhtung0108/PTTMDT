@@ -5,7 +5,7 @@
 - Họ và tên: Võ Thị Minh Tùng
 - MSSV: 89251020120
 - Môn học: Phát triển thương mại điện tử
-- Website: https://minhtung89251020120.somee.com
+- Website: http://minhtung89251020120.somee.com
 
 ## 2. Giới thiệu
 
@@ -117,4 +117,4 @@ File appsettings.example.json chỉ chứa cấu hình mẫu. File cấu hình t
 
 Website được triển khai trên Somee Hosting:
 
-https://minhtung89251020120.somee.com
+http://minhtung89251020120.somee.com
