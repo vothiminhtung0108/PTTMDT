@@ -1,0 +1,205 @@
+@model QLChiTieu.Models.ViewModels.DashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Dashboard Thu Chi";
+    var categoryLabels = Model.ExpenseByCategory.Select(x => x.Category).ToList();
+    var categoryTotals = Model.ExpenseByCategory.Select(x => x.Total).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Dashboard Thu Chi</h1>
+        <p class="text-muted mb-0">Thống kê tháng @Model.SelectedMonth/@Model.SelectedYear</p>
+    </div>
+
+    <form asp-controller="Home" asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+        <select name="month" class="form-select" aria-label="Chọn tháng" style="width: auto;">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(m == Model.SelectedMonth)">Tháng @m</option>
+            }
+        </select>
+        <select name="year" class="form-select" aria-label="Chọn năm" style="width: auto;">
+            @foreach (var y in Model.AvailableYears)
+            {
+                <option value="@y" selected="@(y == Model.SelectedYear)">Năm @y</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Xem</button>
+        <a asp-controller="Transactions" asp-action="Create" class="btn btn-outline-success">+ Giao dịch</a>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Tổng thu</h6>
+                <p class="card-text h4 text-success mb-0">@Model.TotalIncome.ToString("N0") đ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-danger h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Tổng chi</h6>
+                <p class="card-text h4 text-danger mb-0">@Model.TotalExpense.ToString("N0") đ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Số dư</h6>
+                <p class="card-text h4 @(Model.Balance >= 0 ? "text-primary" : "text-danger") mb-0">@Model.Balance.ToString("N0") đ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-secondary h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Số giao dịch</h6>
+                <p class="card-text h4 mb-0">@Model.TransactionCount</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.HasDataInSelectedMonth)
+{
+    <div class="alert alert-info mb-4">
+        Chưa có giao dịch nào trong tháng @Model.SelectedMonth/@Model.SelectedYear.
+        <a asp-controller="Transactions" asp-action="Create" class="alert-link">Thêm giao dịch mới</a>
+        hoặc chọn tháng/năm khác để xem thống kê.
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">
+                Biểu đồ Thu / Chi theo tháng năm @Model.SelectedYear
+            </div>
+            <div class="card-body">
+                @if (!Model.HasDataInSelectedYear)
+                {
+                    <p class="text-muted text-center py-5 mb-0">Chưa có dữ liệu thu chi trong năm @Model.SelectedYear.</p>
+                }
+                else
+                {
+                    <div style="position: relative; height: 320px;">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">
+                Cơ cấu chi theo danh mục (T@Model.SelectedMonth/@Model.SelectedYear)
+            </div>
+            <div class="card-body">
+                @if (!Model.HasExpenseInSelectedMonth)
+                {
+                    <p class="text-muted text-center py-5 mb-0">Chưa có khoản chi nào trong tháng này.</p>
+                }
+                else
+                {
+                    <div style="position: relative; height: 320px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const formatVnd = (value) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+
+        @if (Model.HasDataInSelectedYear)
+        {
+            <text>
+            new Chart(document.getElementById('monthlyChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.MonthLabels)),
+                    datasets: [
+                        {
+                            label: 'Thu (Income)',
+                            data: @Html.Raw(JsonSerializer.Serialize(Model.MonthlyIncomes)),
+                            backgroundColor: 'rgba(25, 135, 84, 0.75)',
+                            borderColor: 'rgb(25, 135, 84)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Chi (Expense)',
+                            data: @Html.Raw(JsonSerializer.Serialize(Model.MonthlyExpenses)),
+                            backgroundColor: 'rgba(220, 53, 69, 0.75)',
+                            borderColor: 'rgb(220, 53, 69)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (value) => formatVnd(value)
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatVnd(ctx.parsed.y)}`
+                            }
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+
+        @if (Model.HasExpenseInSelectedMonth)
+        {
+            <text>
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(categoryLabels)),
+                    datasets: [{
+                        data: @Html.Raw(JsonSerializer.Serialize(categoryTotals)),
+                        backgroundColor: [
+                            '#dc3545', '#fd7e14', '#ffc107', '#20c997',
+                            '#0d6efd', '#6f42c1', '#d63384', '#6c757d'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.label}: ${formatVnd(ctx.parsed)}`
+                            }
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+    </script>
+}

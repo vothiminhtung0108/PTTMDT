@@ -1,0 +1,61 @@
+:root {
+  --app-primary: #1d4ed8;
+  --app-primary-dark: #1e40af;
+  --app-bg: #f4f6f9;
+  --app-card-radius: 0.75rem;
+}
+
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+body.bg-app {
+  background-color: var(--app-bg);
+  margin-bottom: 68px;
+}
+
+.app-navbar {
+  background: linear-gradient(90deg, var(--app-primary-dark), var(--app-primary));
+}
+
+.app-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.card {
+  border-radius: var(--app-card-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.15rem rgba(29, 78, 216, 0.25);
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 1.8;
+}

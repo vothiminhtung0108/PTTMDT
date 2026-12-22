@@ -1,0 +1,103 @@
+@model IEnumerable<QLChiTieu.Models.Category>
+@using QLChiTieu.Models
+
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+    TransactionType? selectedType = ViewBag.SelectedType;
+    var usageMap = ViewBag.UsageMap as Dictionary<string, int> ?? new Dictionary<string, int>();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Quản lý danh mục</h1>
+        <p class="text-muted mb-0">Phân loại danh mục Thu nhập và Chi tiêu</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm danh mục</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a asp-action="Index" class="btn btn-sm @(selectedType == null ? "btn-dark" : "btn-outline-dark")">Tất cả</a>
+    <a asp-action="Index" asp-route-type="@TransactionType.Income" class="btn btn-sm @(selectedType == TransactionType.Income ? "btn-success" : "btn-outline-success")">Thu nhập (Income)</a>
+    <a asp-action="Index" asp-route-type="@TransactionType.Expense" class="btn btn-sm @(selectedType == TransactionType.Expense ? "btn-danger" : "btn-outline-danger")">Chi tiêu (Expense)</a>
+</div>
+
+<div class="card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Name)</th>
+                    <th>@Html.DisplayNameFor(model => model.Type)</th>
+                    <th>@Html.DisplayNameFor(model => model.Description)</th>
+                    <th class="text-center">Nguồn</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-center">Số giao dịch</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var isIncome = item.Type == TransactionType.Income;
+                    var key = $"{item.Type}:{item.Name.Trim().ToLowerInvariant()}";
+                    var count = usageMap.TryGetValue(key, out var c) ? c : 0;
+
+                    <tr class="@(item.IsActive ? "" : "table-secondary text-muted")">
+                        <td class="fw-semibold">@item.Name</td>
+                        <td>
+                            <span class="badge @(isIncome ? "bg-success" : "bg-danger")">
+                                @(isIncome ? "Thu (Income)" : "Chi (Expense)")
+                            </span>
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Description) ? "-" : item.Description)</td>
+                        <td class="text-center">
+                            @if (item.IsDefault)
+                            {
+                                <span class="badge bg-info-subtle text-info-emphasis">Mặc định</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-dark border">Tự tạo</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <span class="badge @(item.IsActive ? "bg-primary-subtle text-primary-emphasis" : "bg-secondary-subtle text-secondary-emphasis")">
+                                @(item.IsActive ? "Hoạt động" : "Ngừng")
+                            </span>
+                        </td>
+                        <td class="text-center">@count</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-warning" : "btn-outline-success")">
+                                    @(item.IsActive ? "Ngừng" : "Kích hoạt")
+                                </button>
+                            </form>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger @(count > 0 ? "disabled" : "")"
+                               title="@(count > 0 ? "Không thể xóa danh mục đang được sử dụng" : "Xóa danh mục")">
+                                Xóa
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

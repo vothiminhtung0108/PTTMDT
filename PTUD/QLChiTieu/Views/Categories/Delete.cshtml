@@ -1,0 +1,56 @@
+@model QLChiTieu.Models.Category
+@using QLChiTieu.Models
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+    var isIncome = Model.Type == TransactionType.Income;
+    int usageCount = ViewBag.UsageCount ?? 0;
+}
+
+<h1 class="h3 mb-3 text-danger">Xóa danh mục</h1>
+
+@if (usageCount > 0)
+{
+    <div class="alert alert-warning">
+        Danh mục <strong>@Model.Name</strong> đang được <strong>@usageCount giao dịch</strong> sử dụng nên không thể xóa.
+        Bạn có thể quay lại danh sách và chọn <strong>Ngừng hoạt động</strong>.
+    </div>
+}
+else
+{
+    <p class="mb-3">Bạn có chắc chắn muốn xóa danh mục này không?</p>
+}
+
+<div class="card border-0 mb-3" style="max-width: 600px;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Name)</dt>
+            <dd class="col-sm-8 fw-semibold">@Model.Name</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Type)</dt>
+            <dd class="col-sm-8">
+                <span class="badge @(isIncome ? "bg-success" : "bg-danger")">
+                    @(isIncome ? "Thu (Income)" : "Chi (Expense)")
+                </span>
+            </dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Description)</dt>
+            <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+
+            <dt class="col-sm-4">Trạng thái</dt>
+            <dd class="col-sm-8">@(Model.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</dd>
+
+            <dt class="col-sm-4">Số giao dịch đang dùng</dt>
+            <dd class="col-sm-8">@usageCount</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post" class="d-flex gap-2">
+    <input type="hidden" asp-for="Id" />
+    @if (usageCount == 0)
+    {
+        <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

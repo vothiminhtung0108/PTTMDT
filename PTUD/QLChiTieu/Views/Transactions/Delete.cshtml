@@ -1,0 +1,46 @@
+@model QLChiTieu.Models.Transaction
+@using QLChiTieu.Models
+
+@{
+    ViewData["Title"] = "Xóa giao dịch";
+    var isIncome = Model.Type == TransactionType.Income;
+}
+
+<h1 class="h3 mb-3 text-danger">Xóa giao dịch</h1>
+<p class="mb-3">Bạn có chắc chắn muốn xóa giao dịch này không?</p>
+
+<div class="card mb-3" style="max-width: 600px;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Title)</dt>
+            <dd class="col-sm-8">@Model.Title</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Type)</dt>
+            <dd class="col-sm-8">
+                <span class="badge @(isIncome ? "bg-success" : "bg-danger")">
+                    @(isIncome ? "Thu (Income)" : "Chi (Expense)")
+                </span>
+            </dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Amount)</dt>
+            <dd class="col-sm-8 fw-semibold @(isIncome ? "text-success" : "text-danger")">
+                @Model.Amount.ToString("N0") đ
+            </dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Category)</dt>
+            <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Category) ? "-" : Model.Category)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.TransactionDate)</dt>
+            <dd class="col-sm-8">@Model.TransactionDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Note)</dt>
+            <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Note) ? "-" : Model.Note)</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post" class="d-flex gap-2">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

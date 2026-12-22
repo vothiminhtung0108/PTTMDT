@@ -1,0 +1,98 @@
+@model IEnumerable<QLChiTieu.Models.Transaction>
+@using QLChiTieu.Models
+
+@{
+    ViewData["Title"] = "Danh sách giao dịch";
+    decimal totalIncome = ViewBag.TotalIncome ?? 0m;
+    decimal totalExpense = ViewBag.TotalExpense ?? 0m;
+    decimal balance = ViewBag.Balance ?? 0m;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Quản lý thu chi</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm giao dịch</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Tổng thu (Income)</h6>
+                <p class="card-text h4 text-success mb-0">@totalIncome.ToString("N0") đ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Tổng chi (Expense)</h6>
+                <p class="card-text h4 text-danger mb-0">@totalExpense.ToString("N0") đ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Số dư</h6>
+                <p class="card-text h4 @(balance >= 0 ? "text-primary" : "text-danger") mb-0">@balance.ToString("N0") đ</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Chưa có giao dịch nào. Hãy nhấn <strong>+ Thêm giao dịch</strong> để bắt đầu.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Title)</th>
+                    <th>@Html.DisplayNameFor(model => model.Type)</th>
+                    <th>@Html.DisplayNameFor(model => model.Category)</th>
+                    <th class="text-end">@Html.DisplayNameFor(model => model.Amount)</th>
+                    <th>@Html.DisplayNameFor(model => model.TransactionDate)</th>
+                    <th>@Html.DisplayNameFor(model => model.Note)</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var isIncome = item.Type == TransactionType.Income;
+                    <tr>
+                        <td class="fw-semibold">@item.Title</td>
+                        <td>
+                            <span class="badge @(isIncome ? "bg-success" : "bg-danger")">
+                                @(isIncome ? "Thu (Income)" : "Chi (Expense)")
+                            </span>
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Category) ? "-" : item.Category)</td>
+                        <td class="text-end fw-semibold @(isIncome ? "text-success" : "text-danger")">
+                            @(isIncome ? "+" : "-")@item.Amount.ToString("N0") đ
+                        </td>
+                        <td>@item.TransactionDate.ToString("dd/MM/yyyy")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
