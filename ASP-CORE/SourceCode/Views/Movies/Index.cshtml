@@ -1,0 +1,51 @@
+﻿@model IEnumerable<_89251020120_VoThiMinhTung.Models.Movie>
+
+@{
+    ViewData["Title"] = "Kho phim";
+}
+
+<h1 class="catalog-title">Kho phim</h1>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <article class="card movie-card h-100">
+                <div class="poster">
+                    <img src="@item.PicturePath" alt="Poster phim @item.Title" />
+                    <span class="rating">
+                        <span aria-hidden="true">★</span>
+                        <span class="visually-hidden">@Html.DisplayNameFor(model => model.Rated)</span>
+                        @Html.DisplayFor(modelItem => item.Rated)/5
+                    </span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h2 class="movie-title">
+                        <span class="visually-hidden">@Html.DisplayNameFor(model => model.Title)</span>
+                        @Html.DisplayFor(modelItem => item.Title)
+                    </h2>
+                    <div class="movie-meta d-flex align-items-center flex-wrap gap-2">
+                        <span class="genre">
+                            <span class="visually-hidden">@Html.DisplayNameFor(model => model.Genre)</span>
+                            @Html.DisplayFor(modelItem => item.GenreObj.Name)
+                        </span>
+                        <span>@Html.DisplayNameFor(model => model.ReleaseDate) @item.ReleaseDate.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <p class="movie-summary">
+                        <span class="visually-hidden">@Html.DisplayNameFor(model => model.Summary)</span>
+                        @Html.DisplayFor(modelItem => item.Summary)
+                    </p>
+                    <div class="purchase mt-auto d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <strong>
+                            <span class="visually-hidden">@Html.DisplayNameFor(model => model.Price)</span>
+                            @Html.DisplayFor(modelItem => item.Price) ₫
+                        </strong>
+                        <a class="btn btn-primary buy" asp-action="AddToCart" asp-route-id="@item.ID">
+                            <svg width="20" height="20" aria-hidden="true"><use href="#cart-icon" /></svg>
+                            Mua<span class="visually-hidden"> @item.Title</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+</div>

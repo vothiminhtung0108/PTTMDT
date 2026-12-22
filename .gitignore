@@ -1,2 +1,14 @@
 node_modules/
 .env
+
+# ASP.NET Core
+ASP-CORE/**/bin/
+ASP-CORE/**/obj/
+ASP-CORE/**/publish/
+ASP-CORE/**/.vs/
+ASP-CORE/**/logs/
+ASP-CORE/**/*.db
+ASP-CORE/**/*.user
+ASP-CORE/**/*.log
+ASP-CORE/**/appsettings.json
+ASP-CORE/**/appsettings.Production.json
